@@ -18,6 +18,11 @@ export function concatPagination<T = Reference>(
   return {
     keyArgs,
     merge(existing, incoming) {
+      // A null incoming value (for example a nullable list field that the
+      // server returns as null) has nothing to concatenate. Keep whatever is
+      // already cached instead of spreading a non-iterable value, matching the
+      // behavior of offsetLimitPagination and relayStylePagination.
+      if (!incoming) return existing ?? [];
       return existing ? [...existing, ...incoming] : incoming;
     },
   };
